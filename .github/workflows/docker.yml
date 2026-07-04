@@ -1,0 +1,48 @@
+name: Docker CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  docker:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker Image
+        run: docker build -t express-app .
+
+      - name: Run Container
+        run: |
+          docker run -d \
+          -p 3000:3000 \
+          --name express-container \
+          express-app
+
+      - name: Wait for Container
+        run: sleep 10
+
+      - name: Test Home Endpoint
+        run: curl http://localhost:3000
+
+      - name: Test Health Endpoint
+        run: curl http://localhost:3000/health
+
+      - name: Stop Container
+        run: docker stop express-container
+
+      - name: Remove Container
+        run: docker rm express-container
